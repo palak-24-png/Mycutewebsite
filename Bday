@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For My Love 💜</title>
+  <style>
+    :root{
+      --bg1:#fff0f6; --bg2:#fff6e6; --card:#ffffffcc;
+      --accent:#ff4da6; --accent-dark:#ff1f85;
+    }
+    html,body{
+      height:100%; margin:0;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(120deg,var(--bg1),var(--bg2));
+    }
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .card{
+      width:95%; max-width:700px;
+      background:var(--card);
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.12);
+      padding:26px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    h1{color:var(--accent); margin:6px 0 14px; font-size:28px;}
+    p.lead{color:#444; margin:0 0 18px; font-size:15px;}
+    .questions{ text-align:left; margin-top:12px; column-count:1; }
+    .question-item{ background:#fff0f8; padding:8px 12px; margin:8px 0; border-radius:10px; color:#6a184f; }
+    .final{ padding:20px; }
+    .final h2{ color:var(--accent-dark); margin:0 0 8px; }
+    .confetti{ pointer-events:none; position:absolute; inset:0; overflow:hidden; }
+    .heart{
+      position:absolute; font-size:22px; animation:floatUp linear forwards;
+      filter:drop-shadow(0 6px 8px rgba(0,0,0,0.12));
+    }
+    .answer-box{ margin-top:14px;}
+    input.answer-input{ padding:10px 14px; border-radius:8px; border:1px solid #ccc; width:70%; font-size:16px;}
+    button.submit-answer{ margin-left:10px; padding:10px 16px; border-radius:8px; border:none; background:var(--accent); color:white; cursor:pointer;}
+    .replay{
+      background:#fff; border:2px solid var(--accent); color:var(--accent-dark);
+      padding:10px 16px; border-radius:10px; cursor:pointer; margin-top:12px;
+    }
+    .answers-list{ text-align:left; margin-top:12px; background:#fff0f8; padding:12px; border-radius:12px; color:#6a184f; }
+    #secret-btn{
+      position:absolute; bottom:10px; right:10px;
+      font-size:24px; cursor:pointer; opacity:0.1;
+      transition: opacity 0.3s;
+    }
+    #secret-btn:hover{ opacity:1; }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity:1; }
+      100% { transform: translateY(-120vh) scale(1.2); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <h1>Here’s a little surprise for you, sweetheart 💜</h1>
+      <p class="lead">Answer these 20 cute questions honestly 😚</p>
+      <div id="contentArea"></div>
+      <div class="confetti" id="confetti"></div>
+      <!-- Secret emoji button only you know 💟 -->
+      <div id="secret-btn">💟</div>
+    </div>
+  </div>
+
+  <script>
+    const finalMessage = `Happy Birthday, my love 💜🎉
+
+I just want you to know how deeply I love you 🥰, and how I’m always here for you—through thick and thin 💪❤️, through every up and down 🌊. I want to be with you forever, sharing this cute, understanding, and loving bond that’s ours alone 💞✨. I know our relationship might seem a little different from what others have 👀💖, but that’s what makes it special—because it’s us, and I wouldn’t want it any other way 🌹💫.
+
+Even if it takes multiple lives 🔄💫, I wish and pray to be with you in every one of them 🙏💖, with a better us each time, always together 🤗💑, without boundaries, wrapped in unconditional love 💞🌈. Just you and me… and maybe our imaginary little family too 👶👶👶💖, with those three little kids we’ve always joked about 😘💜.
+
+I love you more than words can ever express 💘🥹. I wish you endless happiness 😄🌸, countless smiles 😁✨, and a life filled with love and joy 🌹💖. Stay strong 💪, keep smiling 😘, and never forget—I’m always here, waiting, supporting, and loving you forever 💜💞🔥.
+
+Happy Birthday, yeobo 💜🎂🎈💫`;
+
+    const content = document.getElementById('contentArea');
+    const confetti = document.getElementById('confetti');
+    const secretBtn = document.getElementById('secret-btn');
+
+    const questions = [
+      `1. If you were a pizza topping, which one would you secretly be?`,
+      `2. Did you practice your "adult" face yet?`,
+      `3. Which childhood snack will you never give up?`,
+      `4. If you had to name a star after me, would you?`,
+      `5. What's the silliest thing you did at 12?`,
+      `6. If 20 were a flavor, what would it taste like?`,
+      `7. Who taught you the most embarrassing dance move?`,
+      `8. What would your 20-year-old superhero name be?`,
+      `9. Which song would you play on repeat at 20?`,
+      `10. What’s one question you’d ask your 10-year-old self?`,
+      `11. What’s the weirdest dream you remember?`,
+      `12. If you could swap lives with any cartoon character for a day, who?`,
+      `13. Which is your secret "I know I'm old" moment?`,
+      `14. What snack describes your personality?`,
+      `15. If we made matching jackets, what would we put on the back?`,
+      `16. Which habit are you shamelessly proud of?`,
+      `17. What’s a silly goal you want to do before 21?`,
+      `18. What's your most dramatic eyebrow story?`,
+      `19. If your laugh had a color, what would it be?`,
+      `20. Do you promise to let me bake a cake for you every year?`
+    ];
+
+    const userAnswers = [];
+
+    function startConfetti(){
+      confetti.innerHTML = '';
+      for(let i=0;i<80;i++){
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.innerText = ['💖','💗','💜','🎉'][Math.floor(Math.random()*4)];
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.top = (window.innerHeight + Math.random()*100) + 'px';
+        heart.style.fontSize = (12 + Math.random()*36) + 'px';
+        heart.style.animationDuration = (3 + Math.random()*4) + 's';
+        confetti.appendChild(heart);
+        setTimeout(()=> heart.remove(), 8000);
+      }
+    }
+
+    function resetAll(){
+      userAnswers.length = 0;
+      content.innerHTML = '';
+      showQuestionAnswerFlow();
+    }
+
+    function showQuestionAnswerFlow(index = 0){
+      if(index >= questions.length){
+        showFinalMessage();
+        return;
+      }
+      content.innerHTML = `<div class="questions"><div class="question-item">${questions[index]}</div></div>
+      <div class="answer-box">
+        <input type="text" class="answer-input" placeholder="Type your answer..." id="answerInput">
+        <button class="submit-answer" id="submitAnswerBtn">Submit</button>
+      </div>`;
+      document.getElementById('submitAnswerBtn').onclick = ()=>{
+        const answer = document.getElementById('answerInput').value.trim();
+        if(answer==="") return alert("Please write something! 😄");
+        userAnswers.push(answer); // Save answer
+        showQuestionAnswerFlow(index+1);
+      }
+    }
+
+    function showFinalMessage() {
+      content.innerHTML = `
+        <div class="final">
+          <h2>Surprise! 🎉</h2>
+          <p style="white-space:pre-line; color:#333; margin:0 0 12px;">${finalMessage}</p>
+          <button class="replay" id="replayBtn">Replay 💜</button>
+        </div>
+      `;
+      startConfetti();
+      document.getElementById('replayBtn').onclick = resetAll;
+    }
+
+    // Secret emoji click to show answers
+    secretBtn.onclick = ()=>{
+      let html = '<div class="answers-list"><h3>Hani\'s Answers 💌</h3><ol>';
+      userAnswers.forEach(ans=>{ html += `<li>${ans}</li>` });
+      html += '</ol></div>';
+      content.innerHTML += html;
+    }
+
+    resetAll();
+  </script>
+</body>
+</html>
